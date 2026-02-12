@@ -38,55 +38,62 @@
   };
 
   const sites = [
-    // PSE
-    { cat:"PSE", name:"CHL", info:"1 borne double", lat:48.9, lng:2.3 },
-    { cat:"PSE", name:"Villeneuve PCT", info:"2 bornes simples", lat:48.73, lng:2.45 },
-    { cat:"PSE", name:"Vigneux", info:"1 borne simple ou double", lat:48.71, lng:2.42 },
-    { cat:"PSE", name:"Melun", info:"1 borne double", lat:48.54, lng:2.66 },
-    { cat:"PSE", name:"Moret", info:"1 borne double", lat:48.37, lng:2.82 },
+    { cat:"PSE", name:"CHL", info:"1 borne double" },
+    { cat:"PSE", name:"Villeneuve PCT", info:"2 bornes simples" },
+    { cat:"PSE", name:"Vigneux-sur-Seine gare", info:"1 borne simple ou double" },
+    { cat:"PSE", name:"Melun gare", info:"1 borne double" },
+    { cat:"PSE", name:"Moret-Veneux-les-Sablons gare", info:"1 borne double" },
 
-    // PEO
-    { cat:"PEO", name:"Noisy", info:"1 borne double", lat:48.84, lng:2.55 },
-    { cat:"PEO", name:"Nanterre", info:"1 borne double", lat:48.89, lng:2.20 },
-    { cat:"PEO", name:"Achères", info:"1 borne double", lat:48.96, lng:2.07 },
-    { cat:"PEO", name:"Sartrouville", info:"1 borne double", lat:48.94, lng:2.16 },
-    { cat:"PEO", name:"Mantes-la-Jolie", info:"1 borne double", lat:48.99, lng:1.72 },
-    { cat:"PEO", name:"Meaux", info:"1 borne double", lat:48.96, lng:2.88 },
-    { cat:"PEO", name:"Vaires", info:"1 borne double", lat:48.87, lng:2.64 },
-    { cat:"PEO", name:"Équipe travaux", info:"1 borne simple", lat:48.85, lng:2.35 },
+    { cat:"PEO", name:"Noisy-le-Sec gare", info:"1 borne double" },
+    { cat:"PEO", name:"Nanterre gare", info:"1 borne double" },
+    { cat:"PEO", name:"Achères Ville gare", info:"1 borne double" },
+    { cat:"PEO", name:"Sartrouville gare", info:"1 borne double" },
+    { cat:"PEO", name:"Mantes-la-Jolie gare", info:"1 borne double" },
+    { cat:"PEO", name:"Meaux gare", info:"1 borne double" },
+    { cat:"PEO", name:"Vaires-Torcy gare", info:"1 borne double" },
+    { cat:"PEO", name:"Paris centre", info:"1 borne simple" },
 
-    // UP SPE
-    { cat:"UP SPE", name:"CRIV PSE – Villeneuve-St-Georges", info:"1 borne double", lat:48.73, lng:2.45 },
+    { cat:"UP SPE", name:"Villeneuve-Saint-Georges gare", info:"1 borne double" },
 
-    // PRG
-    { cat:"PRG", name:"Jean Lerolle", info:"1 borne simple", lat:48.86, lng:2.29 },
-    { cat:"PRG", name:"Juvisy", info:"1 borne double", lat:48.69, lng:2.38 },
-    { cat:"PRG", name:"Versailles", info:"1 borne double", lat:48.80, lng:2.13 },
-    { cat:"PRG", name:"Trappes", info:"1 borne double", lat:48.77, lng:2.00 },
-    { cat:"PRG", name:"Maines", info:"1 borne double", lat:47.48, lng:-0.56 },
+    { cat:"PRG", name:"Paris Jean Lerolle", info:"1 borne simple" },
+    { cat:"PRG", name:"Juvisy gare", info:"1 borne double" },
+    { cat:"PRG", name:"Versailles Chantiers gare", info:"1 borne double" },
+    { cat:"PRG", name:"Chartres gare", info:"" },
+    { cat:"PRG", name:"Trappes gare", info:"1 borne double" },
+    { cat:"PRG", name:"Maines", info:"1 borne double" },
+    { cat:"PRG", name:"Brétigny gare", info:"" },
 
-    // LT
-    { cat:"LT", name:"Drancy", info:"2 bornes simples", lat:48.92, lng:2.45 },
+    { cat:"LT", name:"Drancy gare", info:"2 bornes simples" },
 
-    // TRVX
-    { cat:"TRVX", name:"Maubeuge", info:"1 borne simple", lat:50.28, lng:3.97 },
-    { cat:"TRVX", name:"Noisy-le-Sec", info:"4 bornes simples", lat:48.89, lng:2.46 },
-    { cat:"TRVX", name:"Conflans", info:"2 bornes simples", lat:49.00, lng:2.10 },
+    { cat:"TRVX", name:"Rue de Maubeuge Paris", info:"1 borne simple" },
+    { cat:"TRVX", name:"Noisy-le-Sec gare", info:"4 bornes simples" },
+    { cat:"TRVX", name:"Conflans Fin d'Oise gare", info:"2 bornes simples" },
 
-    // PN
-    { cat:"PN", name:"GDN", info:"1 borne simple", lat:48.88, lng:2.35 },
-    { cat:"PN", name:"Chapelle", info:"1 borne simple", lat:48.89, lng:2.36 }
+    { cat:"PN", name:"Gare du Nord", info:"1 borne simple" },
+    { cat:"PN", name:"La Chapelle Paris", info:"1 borne simple" }
   ];
 
-  sites.forEach(s => {
-    L.circleMarker([s.lat, s.lng], {
-      radius: 7,
-      color: categories[s.cat].color,
-      fillOpacity: 0.8
-    })
-    .addTo(map)
-    .bindPopup(`<strong>${s.name}</strong><br>${s.cat}<br>${s.info}`);
-  });
+  async function geocode(place){
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    return data[0] ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
+  }
+
+  (async ()=>{
+    for(const s of sites){
+      const coords = await geocode(s.name);
+      if(!coords) continue;
+
+      L.circleMarker(coords,{
+        radius:7,
+        color:categories[s.cat].color,
+        fillOpacity:0.8
+      })
+      .addTo(map)
+      .bindPopup(`<strong>${s.name}</strong><br>${s.cat}<br>${s.info}`);
+    }
+  })();
 
   const legend = L.control({ position: 'bottomright' });
   legend.onAdd = function () {
