@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Carte interactive des bornes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; }
+    #map { height: 100vh; width: 100%; }
+    .legend {
+      background: white;
+      padding: 10px;
+      line-height: 1.4em;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([48.8566, 2.3522], 7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  const categories = {
+    "PSE": { color: "red" },
+    "PEO": { color: "blue" },
+    "UP SPE": { color: "purple" },
+    "PRG": { color: "green" },
+    "LT": { color: "orange" },
+    "TRVX": { color: "brown" },
+    "PN": { color: "black" }
+  };
+
+  const sites = [
+    // PSE
+    { cat:"PSE", name:"CHL", info:"1 borne double", lat:48.9, lng:2.3 },
+    { cat:"PSE", name:"Villeneuve PCT", info:"2 bornes simples", lat:48.73, lng:2.45 },
+    { cat:"PSE", name:"Vigneux", info:"1 borne simple ou double", lat:48.71, lng:2.42 },
+    { cat:"PSE", name:"Melun", info:"1 borne double", lat:48.54, lng:2.66 },
+    { cat:"PSE", name:"Moret", info:"1 borne double", lat:48.37, lng:2.82 },
+
+    // PEO
+    { cat:"PEO", name:"Noisy", info:"1 borne double", lat:48.84, lng:2.55 },
+    { cat:"PEO", name:"Nanterre", info:"1 borne double", lat:48.89, lng:2.20 },
+    { cat:"PEO", name:"Achères", info:"1 borne double", lat:48.96, lng:2.07 },
+    { cat:"PEO", name:"Sartrouville", info:"1 borne double", lat:48.94, lng:2.16 },
+    { cat:"PEO", name:"Mantes-la-Jolie", info:"1 borne double", lat:48.99, lng:1.72 },
+    { cat:"PEO", name:"Meaux", info:"1 borne double", lat:48.96, lng:2.88 },
+    { cat:"PEO", name:"Vaires", info:"1 borne double", lat:48.87, lng:2.64 },
+    { cat:"PEO", name:"Équipe travaux", info:"1 borne simple", lat:48.85, lng:2.35 },
+
+    // UP SPE
+    { cat:"UP SPE", name:"CRIV PSE – Villeneuve-St-Georges", info:"1 borne double", lat:48.73, lng:2.45 },
+
+    // PRG
+    { cat:"PRG", name:"Jean Lerolle", info:"1 borne simple", lat:48.86, lng:2.29 },
+    { cat:"PRG", name:"Juvisy", info:"1 borne double", lat:48.69, lng:2.38 },
+    { cat:"PRG", name:"Versailles", info:"1 borne double", lat:48.80, lng:2.13 },
+    { cat:"PRG", name:"Trappes", info:"1 borne double", lat:48.77, lng:2.00 },
+    { cat:"PRG", name:"Maines", info:"1 borne double", lat:47.48, lng:-0.56 },
+
+    // LT
+    { cat:"LT", name:"Drancy", info:"2 bornes simples", lat:48.92, lng:2.45 },
+
+    // TRVX
+    { cat:"TRVX", name:"Maubeuge", info:"1 borne simple", lat:50.28, lng:3.97 },
+    { cat:"TRVX", name:"Noisy-le-Sec", info:"4 bornes simples", lat:48.89, lng:2.46 },
+    { cat:"TRVX", name:"Conflans", info:"2 bornes simples", lat:49.00, lng:2.10 },
+
+    // PN
+    { cat:"PN", name:"GDN", info:"1 borne simple", lat:48.88, lng:2.35 },
+    { cat:"PN", name:"Chapelle", info:"1 borne simple", lat:48.89, lng:2.36 }
+  ];
+
+  sites.forEach(s => {
+    L.circleMarker([s.lat, s.lng], {
+      radius: 7,
+      color: categories[s.cat].color,
+      fillOpacity: 0.8
+    })
+    .addTo(map)
+    .bindPopup(`<strong>${s.name}</strong><br>${s.cat}<br>${s.info}`);
+  });
+
+  const legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function () {
+    const div = L.DomUtil.create('div', 'legend');
+    div.innerHTML = '<strong>Catégories</strong><br>';
+    for (let k in categories) {
+      div.innerHTML += `<span style="color:${categories[k].color}">●</span> ${k}<br>`;
+    }
+    return div;
+  };
+  legend.addTo(map);
+</script>
+</body>
+</html>
